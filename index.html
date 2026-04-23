@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chef Acasă — Rețete din ce ai</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F3ED;
+    --warm: #EDE5D8;
+    --ink: #1A1612;
+    --ink2: #4A3F35;
+    --ink3: #8C7B6E;
+    --accent: #C4472A;
+    --accent2: #E8A87C;
+    --green: #3D6B4F;
+    --card: #FFFFFF;
+    --border: rgba(26,22,18,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; }
+
+  header {
+    background: var(--ink); color: var(--cream);
+    padding: 2rem 2rem 1.5rem; position: relative; overflow: hidden;
+  }
+  header::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 220px; height: 220px; border-radius: 50%;
+    background: var(--accent); opacity: 0.15;
+  }
+  header::after {
+    content: ''; position: absolute; bottom: -60px; left: 30%;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: var(--accent2); opacity: 0.1;
+  }
+  .header-label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent2); margin-bottom: 6px; }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem,5vw,3rem); font-weight: 400; line-height: 1.1; color: var(--cream); position: relative; }
+  header h1 em { font-style: italic; color: var(--accent2); }
+  header p { margin-top: 10px; font-size: 14px; color: rgba(247,243,237,0.55); position: relative; max-width: 460px; }
+
+  main { max-width: 780px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .section-title {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink3); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* INGREDIENTS */
+  .input-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .tag-area { min-height: 52px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .tag-area.empty::before { content: 'Ingredientele tale vor apărea aici...'; font-size: 13px; color: var(--ink3); font-style: italic; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; background: var(--warm); border: 1px solid rgba(26,22,18,0.12); border-radius: 100px; padding: 5px 12px; font-size: 13px; color: var(--ink2); animation: tagIn 0.2s ease; }
+  @keyframes tagIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+  .tag button { background: none; border: none; cursor: pointer; color: var(--ink3); font-size: 13px; padding: 0; line-height: 1; transition: color 0.15s; }
+  .tag button:hover { color: var(--accent); }
+  .add-row { display: flex; gap: 10px; }
+  .add-row input { flex: 1; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 14px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); background: var(--cream); outline: none; transition: border-color 0.2s; }
+  .add-row input:focus { border-color: var(--ink2); }
+  .add-row input::placeholder { color: var(--ink3); }
+  .btn-add { background: var(--ink); color: var(--cream); border: none; border-radius: 10px; padding: 10px 18px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.15s, transform 0.1s; white-space: nowrap; }
+  .btn-add:hover { background: var(--ink2); }
+  .btn-add:active { transform: scale(0.97); }
+
+  /* SPEED */
+  .speed-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .speed-opt { border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 12px; text-align: center; cursor: pointer; background: var(--card); transition: all 0.18s; user-select: none; }
+  .speed-opt:hover { border-color: var(--ink2); background: var(--warm); }
+  .speed-opt.active { border-color: var(--accent); background: #FDF1EE; }
+  .speed-icon { font-size: 22px; margin-bottom: 5px; }
+  .speed-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .speed-sub { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+  .speed-opt.active .speed-name { color: var(--accent); }
+
+  /* GENERATE */
+  .btn-generate { width: 100%; padding: 16px; background: var(--accent); color: white; border: none; border-radius: 14px; font-family: 'Playfair Display', serif; font-size: 18px; font-style: italic; cursor: pointer; transition: background 0.18s, transform 0.12s; }
+  .btn-generate:hover { background: #a83a21; }
+  .btn-generate:active { transform: scale(0.98); }
+  .btn-generate:disabled { background: var(--ink3); cursor: not-allowed; opacity: 0.5; }
+  .btn-hint { text-align: center; font-size: 12px; color: var(--ink3); margin-top: 8px; }
+
+  /* RESULT */
+  #resultArea { margin-top: 2rem; display: none; }
+  #resultArea.visible { display: block; }
+  .result-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+
+  /* LOADING */
+  #loadingState { padding: 3rem 2rem; text-align: center; display: none; }
+  .loader-ring { width: 48px; height: 48px; border: 3px solid var(--warm); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 1rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: 16px; color: var(--ink2); }
+  .loader-sub { font-size: 13px; color: var(--ink3); margin-top: 6px; }
+
+  /* RECIPE IMAGE */
+  .image-placeholder { width: 100%; height: 260px; background: linear-gradient(135deg,#EDE5D8,#D8CCB8); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+
+  /* RECIPE HEADER */
+  .recipe-header { padding: 1.5rem 1.5rem 1rem; border-bottom: 1px solid var(--border); }
+  .recipe-badge { display: inline-block; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); background: #FDF1EE; border: 1px solid rgba(196,71,42,0.2); border-radius: 100px; padding: 3px 12px; margin-bottom: 10px; }
+  #recipeName { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem,4vw,2rem); font-weight: 700; color: var(--ink); line-height: 1.2; margin-bottom: 8px; }
+  #recipeDesc { font-size: 14px; color: var(--ink2); line-height: 1.6; }
+  .recipe-meta { display: flex; gap: 20px; margin-top: 12px; flex-wrap: wrap; }
+  .meta-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink3); }
+  .meta-icon { font-size: 15px; }
+
+  /* RECIPE BODY */
+  .recipe-body { display: grid; grid-template-columns: 1fr 1.8fr; }
+  @media (max-width: 560px) { .recipe-body { grid-template-columns: 1fr; } }
+  .ingredients-col { padding: 1.5rem; border-right: 1px solid var(--border); background: var(--cream); }
+  @media (max-width: 560px) { .ingredients-col { border-right: none; border-bottom: 1px solid var(--border); } }
+  .col-title { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink3); margin-bottom: 14px; }
+  #ingredientsList { list-style: none; }
+  #ingredientsList li { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 14px; gap: 8px; }
+  #ingredientsList li:last-child { border-bottom: none; }
+  .ing-name { color: var(--ink2); }
+  .ing-qty { color: var(--ink3); font-size: 12px; white-space: nowrap; }
+  .steps-col { padding: 1.5rem; }
+  #stepsList { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .step-item { display: flex; gap: 14px; align-items: flex-start; opacity: 0; transform: translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  .step-item.show { opacity: 1; transform: translateY(0); }
+  .step-num { width: 28px; height: 28px; min-width: 28px; border-radius: 50%; background: var(--ink); color: var(--cream); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; margin-top: 1px; }
+  .step-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+  .step-text { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+
+  /* NOTES */
+  #notesBox { margin: 0 1.5rem 1.5rem; background: #F0F5F1; border: 1px solid rgba(61,107,79,0.2); border-radius: 12px; padding: 14px 16px; display: none; }
+  #notesBox.visible { display: block; }
+  .notes-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); margin-bottom: 6px; }
+  #notesText { font-size: 13px; color: #2D4D38; line-height: 1.6; }
+
+  /* RESET / ERROR */
+  .btn-reset { display: block; width: calc(100% - 3rem); margin: 0 1.5rem 1.5rem; padding: 11px; border: 1.5px solid var(--border); border-radius: 10px; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--ink3); cursor: pointer; transition: all 0.15s; }
+  .btn-reset:hover { border-color: var(--ink2); color: var(--ink); background: var(--warm); }
+  #errorBox { padding: 2rem; text-align: center; display: none; }
+  #errorBox.visible { display: block; }
+  #errorMsg { color: var(--accent); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="header-label">Asistent culinar AI</p>
+  <h1>Chef <em>Acasă</em></h1>
+  <p>Spune-mi ce ai în frigider și îți găsesc cea mai bună rețetă cu ingredientele tale.</p>
+</header>
+
+<main>
+
+  <!-- INGREDIENTE -->
+  <p class="section-title">Ce ai prin casă?</p>
+  <div class="input-card">
+    <div class="tag-area empty" id="tagArea"></div>
+    <div class="add-row">
+      <input type="text" id="ingInput" placeholder="Ex: ouă, roșii, brânză, paste... (separă cu virgulă)" />
+      <button class="btn-add" onclick="addIngredients()">Adaugă</button>
+    </div>
+  </div>
+
+  <!-- TIMP -->
+  <p class="section-title">Cât timp ai?</p>
+  <div class="speed-grid">
+    <div class="speed-opt active" data-val="rapid" onclick="selectSpeed(this)">
+      <div class="speed-icon">⚡</div>
+      <div class="speed-name">Rapid (Mimi style)</div>
+      <div class="speed-sub">sub 20 min</div>
+    </div>
+    <div class="speed-opt" data-val="mediu" onclick="selectSpeed(this)">
+      <div class="speed-icon">🕐</div>
+      <div class="speed-name">Mediu</div>
+      <div class="speed-sub">20–45 min</div>
+    </div>
+    <div class="speed-opt" data-val="lent" onclick="selectSpeed(this)">
+      <div class="speed-icon">🍲</div>
+      <div class="speed-name">Fără grabă</div>
+      <div class="speed-sub">oricât</div>
+    </div>
+  </div>
+
+  <!-- BUTON -->
+  <button class="btn-generate" id="genBtn" onclick="generate()" disabled>
+    Găsește-mi o rețetă →
+  </button>
+  <p class="btn-hint" id="btnHint">Adaugă cel puțin 2 ingrediente</p>
+
+  <!-- LOADING -->
+  <div id="loadingState">
+    <div class="loader-ring"></div>
+    <p class="loader-text">Se gândește bucătarul...</p>
+    <p class="loader-sub" id="loadingMsg">Analizează ingredientele tale</p>
+  </div>
+
+  <!-- RESULT -->
+  <div id="resultArea">
+    <div class="result-card">
+      <div id="imageContainer" class="image-placeholder">🍽️</div>
+      <div class="recipe-header">
+        <div class="recipe-badge" id="speedBadge">Rapid • sub 20 min</div>
+        <div id="recipeName">—</div>
+        <div id="recipeDesc"></div>
+        <div class="recipe-meta">
+          <div class="meta-item"><span class="meta-icon">⏱</span><span id="metaTime">—</span></div>
+          <div class="meta-item"><span class="meta-icon">👤</span><span id="metaServ">—</span></div>
+          <div class="meta-item"><span class="meta-icon">📊</span><span id="metaDiff">—</span></div>
+        </div>
+      </div>
+      <div class="recipe-body">
+        <div class="ingredients-col">
+          <p class="col-title">Ingrediente</p>
+          <ul id="ingredientsList"></ul>
+        </div>
+        <div class="steps-col">
+          <p class="col-title">Mod de preparare</p>
+          <ol id="stepsList"></ol>
+        </div>
+      </div>
+      <div id="notesBox">
+        <p class="notes-label">💡 Sfatul bucătarului</p>
+        <p id="notesText"></p>
+      </div>
+      <button class="btn-reset" onclick="resetAll()">← Încearcă altă rețetă</button>
+    </div>
+  </div>
+
+  <div id="errorBox">
+    <p id="errorMsg"></p>
+    <button class="btn-reset" style="display:inline-block;width:auto;margin:1rem auto 0;" onclick="resetToForm()">Încearcă din nou</button>
+  </div>
+
+</main>
+
+<script>
+let ingredients = [];
+let speed = 'rapid';
+const loadingMessages = ['Analizează ingredientele tale...','Caută combinația perfectă...','Pregătește rețeta...','Adaugă ultimele detalii...'];
+let loadingInterval;
+
+const API_KEY = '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';
+
+function updateGenBtn() {
+  const btn = document.getElementById('genBtn');
+  const hint = document.getElementById('btnHint');
+  const ready = ingredients.length >= 2;
+  btn.disabled = !ready;
+  hint.textContent = 'Adaugă cel puțin 2 ingrediente';
+  hint.style.display = ready ? 'none' : 'block';
+}
+
+function addIngredients() {
+  const input = document.getElementById('ingInput');
+  const raw = input.value.trim();
+  if (!raw) return;
+  raw.split(/[,;]+/).map(s => s.trim()).filter(Boolean).forEach(p => {
+    if (!ingredients.find(i => i.toLowerCase() === p.toLowerCase())) ingredients.push(p);
+  });
+  input.value = '';
+  renderTags();
+}
+
+document.getElementById('ingInput').addEventListener('keydown', e => { if (e.key === 'Enter') addIngredients(); });
+
+function removeIng(i) { ingredients.splice(i, 1); renderTags(); }
+
+function renderTags() {
+  const area = document.getElementById('tagArea');
+  if (ingredients.length === 0) {
+    area.innerHTML = ''; area.classList.add('empty');
+  } else {
+    area.classList.remove('empty');
+    area.innerHTML = ingredients.map((ing, i) =>
+      `<div class="tag">${ing}<button onclick="removeIng(${i})">✕</button></div>`).join('');
+  }
+  updateGenBtn();
+}
+
+function selectSpeed(el) {
+  document.querySelectorAll('.speed-opt').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  speed = el.getAttribute('data-val');
+}
+
+async function generate() {
+  const apiKey = API_KEY;
+  if (ingredients.length < 2) return;
+
+  document.getElementById('resultArea').classList.remove('visible');
+  document.getElementById('errorBox').classList.remove('visible');
+  document.getElementById('loadingState').style.display = 'block';
+  document.getElementById('genBtn').disabled = true;
+
+  let msgIdx = 0;
+  loadingInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % loadingMessages.length;
+    document.getElementById('loadingMsg').textContent = loadingMessages[msgIdx];
+  }, 1800);
+
+  const speedLabel = speed === 'rapid' ? 'rapid (sub 20 minute)' : speed === 'mediu' ? 'mediu (20-45 minute)' : 'fără restricții de timp';
+  const prompt = `Ești un chef culinar expert. Utilizatorul are aceste ingrediente: ${ingredients.join(', ')}.
+Vrea o rețetă ${speedLabel}. Folosește DOAR ingredientele din lista dată (un subset e ok).
+Răspunde EXCLUSIV cu JSON valid, fără backticks, exact în formatul:
+{"name":"Numele rețetei","description":"Descriere apetisantă 1-2 propoziții","time":"X minute","servings":"2 porții","difficulty":"Ușor","imageQuery":"english food photo query","ingredients":[{"name":"ingredient","qty":"cantitate"}],"steps":[{"title":"Titlu pas","text":"Descriere pas"}],"tip":"Sfat util"}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'Eroare HTTP ' + res.status);
+    }
+
+    const data = await res.json();
+    const text = data.content.map(b => b.text || '').join('').trim();
+    const recipe = JSON.parse(text.replace(/```json|```/g, '').trim());
+
+    clearInterval(loadingInterval);
+    document.getElementById('loadingState').style.display = 'none';
+    renderRecipe(recipe);
+
+  } catch (err) {
+    clearInterval(loadingInterval);
+    document.getElementById('loadingState').style.display = 'none';
+    showError('Eroare: ' + (err.message || 'Verifică cheia API și conexiunea.'));
+    updateGenBtn();
+  }
+}
+
+function renderRecipe(r) {
+  const labels = { rapid: 'Rapid • sub 20 min', mediu: 'Mediu • 20–45 min', lent: 'Fără grabă' };
+  document.getElementById('speedBadge').textContent = labels[speed] || '';
+  document.getElementById('recipeName').textContent = r.name || 'Rețetă';
+  document.getElementById('recipeDesc').textContent = r.description || '';
+  document.getElementById('metaTime').textContent = r.time || '—';
+  document.getElementById('metaServ').textContent = r.servings || '—';
+  document.getElementById('metaDiff').textContent = r.difficulty || '—';
+
+  document.getElementById('ingredientsList').innerHTML = (r.ingredients || []).map(i =>
+    `<li><span class="ing-name">${i.name}</span><span class="ing-qty">${i.qty}</span></li>`).join('');
+
+  document.getElementById('stepsList').innerHTML = (r.steps || []).map((s, idx) =>
+    `<li class="step-item" style="transition-delay:${idx*80}ms">
+      <div class="step-num">${idx+1}</div>
+      <div><div class="step-title">${s.title}</div><div class="step-text">${s.text}</div></div>
+    </li>`).join('');
+
+  if (r.tip) {
+    document.getElementById('notesText').textContent = r.tip;
+    document.getElementById('notesBox').classList.add('visible');
+  }
+
+  document.getElementById('resultArea').classList.add('visible');
+  document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.step-item').forEach((el, i) => {
+      setTimeout(() => el.classList.add('show'), i * 80 + 100);
+    });
+  });
+
+  loadImage(r.imageQuery || r.name);
+  updateGenBtn();
+}
+
+function loadImage(query) {
+  const container = document.getElementById('imageContainer');
+  const foodIds = [493, 431, 429, 326, 312, 309, 292, 1279, 1080, 674, 667, 659];
+  const pick = foodIds[Math.abs(query.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % foodIds.length];
+  const img = new Image();
+  img.onload = () => {
+    container.innerHTML = '';
+    img.style.cssText = 'width:100%;height:260px;object-fit:cover;display:block;';
+    container.appendChild(img);
+  };
+  img.onerror = () => { container.innerHTML = '<div style="width:100%;height:260px;background:linear-gradient(135deg,#EDE5D8,#D8CCB8);display:flex;align-items:center;justify-content:center;font-size:64px;">🍳</div>'; };
+  img.src = `https://picsum.photos/id/${pick}/780/260`;
+}
+
+function showError(msg) {
+  document.getElementById('errorMsg').textContent = msg;
+  document.getElementById('errorBox').classList.add('visible');
+}
+
+function resetAll() {
+  document.getElementById('resultArea').classList.remove('visible');
+  document.getElementById('errorBox').classList.remove('visible');
+  document.getElementById('notesBox').classList.remove('visible');
+  updateGenBtn();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetToForm() {
+  document.getElementById('errorBox').classList.remove('visible');
+  updateGenBtn();
+}
+</script>
+</body>
+</html>
